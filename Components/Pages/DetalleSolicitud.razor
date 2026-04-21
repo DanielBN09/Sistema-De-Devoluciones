@@ -1,0 +1,584 @@
+@page "/solicitud-detalle/{Id}"
+@layout Layout.DashboardLayout
+@inject FrontBlazor_AppiGenericaCsharp.Services.ApiService ApiService
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+
+@if (errorLoading)
+{
+    <div class="min-h-screen bg-gradient-to-br from-blue-50 to-white">
+        <header class="bg-white border-b border-slate-200 shadow-sm">
+            <div class="max-w-4xl mx-auto px-6 py-4">
+                <button @onclick="Volver" class="flex items-center gap-2 text-slate-600 hover:text-slate-900 font-bold transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                    Volver
+                </button>
+            </div>
+        </header>
+        <main class="max-w-4xl mx-auto px-6 py-16">
+            <div class="flex flex-col items-center justify-center text-center max-w-md mx-auto">
+                <div class="w-20 h-20 bg-rose-100 rounded-full flex items-center justify-center mb-6">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-rose-600"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-900 mb-3">No pudimos cargar el detalle de esta solicitud</h2>
+                <p class="text-slate-600 mb-8">Ocurrió un error al intentar cargar la información. Por favor, intenta nuevamente.</p>
+                <button @onclick="Reintentar" class="px-8 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700">Reintentar</button>
+            </div>
+        </main>
+    </div>
+}
+else if (showSuccessResponse)
+{
+    <div class="min-h-screen bg-gradient-to-br from-blue-50 to-white">
+        <header class="bg-white border-b border-slate-200 shadow-sm">
+            <div class="max-w-4xl mx-auto px-6 py-4">
+                <button @onclick="Volver" class="flex items-center gap-2 text-slate-600 hover:text-slate-900 font-bold transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                    Volver a Mis Solicitudes
+                </button>
+            </div>
+        </header>
+        <main class="max-w-4xl mx-auto px-6 py-16">
+            <div class="p-8 bg-white border border-slate-200 rounded-[24px] shadow-sm max-w-2xl mx-auto">
+                <div class="flex justify-center mb-6">
+                    <div class="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center">
+                        <div class="w-12 h-12 bg-emerald-500 rounded-full flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        </div>
+                    </div>
+                </div>
+                <h1 class="text-2xl font-bold text-slate-900 text-center mb-4">Tu respuesta fue enviada correctamente</h1>
+                <p class="text-center text-slate-600 mb-8">Hemos recibido la información adicional. Nuestro equipo la revisará pronto.</p>
+                
+                <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6">
+                    <div class="flex items-start gap-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-blue-600 flex-shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        <div>
+                            <p class="text-sm font-bold text-blue-900 mb-1">Estado actualizado</p>
+                            <p class="text-sm text-blue-800">Tu solicitud ahora está "En revisión". Te notificaremos cuando tengamos una respuesta.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex gap-4">
+                    <button @onclick="() => showSuccessResponse = false" class="flex-1 py-3.5 border border-slate-300 text-slate-700 rounded-xl font-bold hover:bg-slate-50 transition-all">Ver detalle del caso</button>
+                    <button @onclick="Volver" class="flex-1 py-3.5 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition-all shadow-md">Volver a Mis Solicitudes</button>
+                </div>
+            </div>
+        </main>
+    </div>
+}
+else if (requestItem != null)
+{
+    <div class="min-h-screen bg-gradient-to-br from-blue-50 to-white">
+        <header class="bg-white border-b border-slate-200 shadow-sm">
+            <div class="max-w-6xl mx-auto px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <button @onclick="Volver" class="flex items-center gap-2 text-slate-600 hover:text-slate-900 font-bold transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                        Volver a Mis Solicitudes
+                    </button>
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-2 text-sm text-slate-600 font-medium">
+                            <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                                <span class="text-xs font-bold text-blue-600">DB</span>
+                            </div>
+                            <span>Daniel Bedoya</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-6xl mx-auto px-6 py-8">
+            
+            @if (requestItem.Status == "En espera de información" && isInfoRequestPending)
+            {
+                <div class="bg-orange-50 border border-orange-200 rounded-[24px] p-6 mb-6 shadow-sm">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 bg-orange-500 rounded-full flex items-center justify-center flex-shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="text-lg font-bold text-orange-900 mb-2">El equipo necesita más información</h3>
+                            <p class="text-sm text-orange-800 mb-4">Por favor, adjunta una foto más clara del defecto reportado.</p>
+                            
+                            <div class="bg-white/50 border border-orange-300 rounded-xl px-4 py-3 mb-4">
+                                <div class="flex items-center gap-2 text-orange-900">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                    <p class="text-sm">
+                                        <span class="font-bold">Tienes hasta el </span>25 abr 2026<span class="font-bold"> para responder</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-6 border-t border-orange-300">
+                        <h4 class="text-base font-bold text-orange-900 mb-4">Agregar información adicional</h4>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-2">Describe la información adicional</label>
+                                <textarea @bind="infoResponseText" placeholder="Describe la información adicional..." rows="4" class="w-full bg-white border border-slate-300 rounded-xl py-3 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 text-slate-900 resize-none"></textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-2">Adjuntar evidencias (máximo 5 archivos)</label>
+                                <div class="relative border-2 border-dashed border-slate-300 bg-white rounded-xl p-8 text-center hover:border-orange-400 hover:bg-orange-50 transition-colors cursor-pointer">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-orange-500 mx-auto mb-3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                    <p class="text-sm font-bold text-slate-900 mb-1">Arrastra archivos aquí o haz clic para seleccionar</p>
+                                    <p class="text-xs font-medium text-slate-500">JPG, PNG, MP4, PDF - Máximo 10MB por archivo</p>
+                                    <button class="mt-4 px-4 py-2 border border-slate-300 rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-50">Seleccionar archivos</button>
+                                    <InputFile OnChange="HandleInfoFileSelected" multiple class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                                </div>
+                            </div>
+
+                            @if (infoResponseFiles.Any())
+                            {
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+                                    @foreach (var file in infoResponseFiles)
+                                    {
+                                        <div class="border border-slate-200 bg-white rounded-xl p-3 flex items-center justify-between shadow-sm">
+                                            <div class="flex items-center gap-3 w-full">
+                                                <div class="w-10 h-10 bg-slate-50 border border-slate-100 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
+                                                    @if (file.PreviewUrl != "")
+                                                    {
+                                                        <img src="@file.PreviewUrl" class="w-full h-full object-cover" />
+                                                    }
+                                                    else
+                                                    {
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-orange-500"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                                                    }
+                                                </div>
+                                                <div class="flex-grow min-w-0">
+                                                    <p class="text-sm font-bold text-slate-900 truncate">@file.Name</p>
+                                                    <div class="flex items-center gap-2 mt-1">
+                                                        <div class="flex-grow h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                                            <div class="h-full bg-orange-500 transition-all duration-300" style="width: @(file.Progress)%"></div>
+                                                        </div>
+                                                        <span class="text-[10px] font-bold text-slate-500 w-6 text-right">@file.Progress%</span>
+                                                    </div>
+                                                </div>
+                                                @if (!isSubmittingResponse)
+                                                {
+                                                    <button @onclick="() => infoResponseFiles.Remove(file)" class="text-slate-400 hover:text-rose-500 flex-shrink-0 p-1">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                                                    </button>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+
+                            <div class="flex gap-4 pt-4">
+                                <button @onclick="() => { infoResponseText = string.Empty; infoResponseFiles.Clear(); }" disabled="@isSubmittingResponse" class="flex-1 py-3.5 bg-white border border-slate-300 text-slate-700 rounded-xl font-bold hover:bg-slate-50 transition-all disabled:opacity-50">
+                                    Cancelar
+                                </button>
+                                <button @onclick="SubmitInfoResponse" disabled="@(!infoResponseFiles.Any() || isSubmittingResponse)" class="flex-1 py-3.5 bg-orange-600 text-white rounded-xl font-bold hover:bg-orange-700 shadow-md flex items-center justify-center gap-2 disabled:opacity-50 transition-all">
+                                    @if (isSubmittingResponse)
+                                    {
+                                        <span>Enviando...</span>
+                                    }
+                                    else
+                                    {
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                        <span>Enviar respuesta</span>
+                                    }
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 space-y-6">
+                    
+                    <div class="bg-white rounded-[24px] border border-slate-200 p-6 md:p-8 shadow-sm">
+                        <div class="flex items-start justify-between mb-6">
+                            <div>
+                                <h1 class="text-2xl font-extrabold text-slate-900 mb-2">@requestItem.Id</h1>
+                                <span class="px-3 py-1 rounded-full text-xs font-bold border @GetStatusColor(requestItem.Status)">
+                                    @requestItem.Status
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-6 mb-6 pb-6 border-b border-slate-100">
+                            <div class="flex-shrink-0">
+                                <img src="@productImage" alt="Producto" class="w-32 h-32 object-cover rounded-xl border border-slate-100" />
+                            </div>
+                            <div class="flex-grow space-y-3">
+                                <div>
+                                    <p class="text-xs font-bold text-slate-500 mb-1">Producto</p>
+                                    <p class="text-lg font-extrabold text-slate-900">@requestItem.Product</p>
+                                    <p class="text-sm text-slate-500 font-medium">SKU: @productSku</p>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4 pt-2">
+                                    <div class="flex items-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-400"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                                        <div>
+                                            <p class="text-xs font-bold text-slate-500">Pedido</p>
+                                            <p class="text-sm font-extrabold text-slate-900">@requestItem.OrderNumber</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-400"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                        <div>
+                                            <p class="text-xs font-bold text-slate-500">Fecha del pedido</p>
+                                            <p class="text-sm font-bold text-slate-900">@orderDate</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-5">
+                            <div>
+                                <p class="text-xs font-bold text-slate-500 mb-1">Motivo</p>
+                                <p class="text-slate-900 font-bold">@requestItem.Reason</p>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold text-slate-500 mb-1">Descripción</p>
+                                <p class="text-slate-700 text-sm leading-relaxed">@descriptionText</p>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold text-slate-500 mb-1">Fecha de solicitud</p>
+                                <p class="text-slate-900 font-bold">@requestItem.Date</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-[24px] border border-slate-200 p-6 md:p-8 shadow-sm">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-sm font-extrabold text-slate-500 uppercase tracking-widest">Evidencias</h2>
+                            @if (!showAddEvidencePanel)
+                            {
+                                <button @onclick="() => showAddEvidencePanel = true" class="flex items-center gap-2 px-4 py-2 border border-slate-200 rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                                    Agregar evidencias
+                                </button>
+                            }
+                        </div>
+
+                        @if (requestItem.Evidences != null && requestItem.Evidences.Any())
+                        {
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                                @foreach (var evidencia in requestItem.Evidences)
+                                {
+                                    <div class="relative group aspect-square overflow-hidden rounded-xl border border-slate-200 shadow-sm">
+                                        <img src="@evidencia" alt="Evidencia" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-center py-10 border-2 border-dashed border-slate-100 rounded-xl">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="mx-auto mb-3 text-slate-300"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                                <p class="text-sm font-medium text-slate-500">No hay evidencias adjuntas</p>
+                            </div>
+                        }
+                    </div>
+
+                    @if (showAddEvidencePanel)
+                    {
+                        <div class="bg-blue-50 border border-blue-200 rounded-[24px] p-6 shadow-sm animate-in slide-in-from-top-4 duration-300">
+                            <div class="flex items-start justify-between mb-4">
+                                <h3 class="text-lg font-bold text-blue-900">Agregar evidencias adicionales</h3>
+                                <button @onclick="CerrarPanelEvidencias" class="text-blue-600 hover:text-blue-800">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                                </button>
+                            </div>
+
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-2">Descripción (opcional)</label>
+                                    <textarea placeholder="nueva foto" rows="3" class="w-full bg-white border border-slate-300 rounded-xl py-3 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 text-slate-900 resize-none"></textarea>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-2">Archivos (máximo 5)</label>
+                                    <div class="relative border-2 border-dashed border-slate-300 bg-white rounded-xl p-8 text-center hover:border-blue-400 hover:bg-blue-50/50 transition-colors cursor-pointer">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-blue-500 mx-auto mb-3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                        <p class="text-sm font-bold text-slate-900 mb-1">Arrastra archivos aquí o haz clic para seleccionar</p>
+                                        <p class="text-xs font-medium text-slate-500">JPG, PNG, MP4, PDF - Máximo 10MB por archivo</p>
+                                        <button class="mt-4 px-4 py-2 border border-slate-300 rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-50">Seleccionar archivos</button>
+                                        <InputFile OnChange="HandleFileSelected" multiple class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                                    </div>
+                                </div>
+
+                                @if (archivosTemporales.Any())
+                                {
+                                    <div class="space-y-3 mt-4">
+                                        @foreach (var file in archivosTemporales)
+                                        {
+                                            <div class="border border-slate-200 bg-white rounded-xl p-4 flex items-center gap-4 shadow-sm">
+                                                <div class="w-12 h-12 bg-slate-50 border border-slate-100 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
+                                                    @if (file.PreviewUrl != "")
+                                                    {
+                                                        <img src="@file.PreviewUrl" class="w-full h-full object-cover" />
+                                                    }
+                                                    else
+                                                    {
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-blue-500"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                                                    }
+                                                </div>
+                                                <div class="flex-grow min-w-0">
+                                                    <p class="text-sm font-bold text-slate-900 truncate">@file.Name</p>
+                                                    <div class="flex items-center gap-2 mt-1">
+                                                        <div class="flex-grow h-2 bg-slate-100 rounded-full overflow-hidden">
+                                                            <div class="h-full bg-blue-500 transition-all duration-300" style="width: @(file.Progress)%"></div>
+                                                        </div>
+                                                        <span class="text-[10px] font-bold text-slate-500">@file.Progress%</span>
+                                                    </div>
+                                                </div>
+                                                @if (!isUploading)
+                                                {
+                                                    <button @onclick="() => archivosTemporales.Remove(file)" class="text-slate-400 hover:text-rose-500 p-2">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                                                    </button>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                }
+
+                                <div class="flex gap-4 pt-4">
+                                    <button @onclick="CerrarPanelEvidencias" class="flex-1 py-3.5 bg-white border border-slate-300 text-slate-700 rounded-2xl font-bold hover:bg-slate-50 transition-all">Cancelar</button>
+                                    <button @onclick="GuardarEvidencias" disabled="@(!archivosTemporales.Any() || isUploading)" class="flex-1 py-3.5 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700 shadow-xl shadow-blue-100 transition-all disabled:opacity-50 flex items-center justify-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                        @(isUploading ? "Guardando..." : "Guardar evidencias")
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="bg-white rounded-[24px] border border-slate-200 p-6 md:p-8 shadow-sm">
+                        <h2 class="text-sm font-extrabold text-slate-500 uppercase tracking-widest mb-6">Comunicación</h2>
+                        <div class="space-y-4">
+                            <div class="border border-blue-200 bg-blue-50 rounded-xl p-5">
+                                <div class="flex items-start justify-between mb-2">
+                                    <p class="text-sm font-black text-slate-900">Sistema</p>
+                                    <p class="text-xs font-bold text-slate-500">20 abr 2026, 12:00 PM</p>
+                                </div>
+                                <p class="text-sm font-medium text-slate-700">Solicitud recibida correctamente. El equipo técnico ha sido notificado.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-1">
+                    <div class="bg-white rounded-[24px] border border-slate-200 p-6 shadow-sm sticky top-8">
+                        <h2 class="text-sm font-extrabold text-slate-500 uppercase tracking-widest mb-8">Seguimiento</h2>
+                        <div class="space-y-0">
+                            @foreach (var ev in timeline)
+                            {
+                                <div class="flex gap-4 relative">
+                                    <div class="flex flex-col items-center">
+                                        <div class="w-10 h-10 bg-white border-2 border-slate-200 rounded-full flex items-center justify-center flex-shrink-0 z-10">
+                                            @GetTimelineIcon(ev.Type)
+                                        </div>
+                                        @if (ev != timeline.Last())
+                                        {
+                                            <div class="w-0.5 bg-slate-200 absolute top-10 bottom-0 left-[19px]"></div>
+                                        }
+                                    </div>
+                                    <div class="flex-grow pb-8 pt-1">
+                                        <p class="text-sm font-extrabold text-slate-900 mb-1">@ev.Description</p>
+                                        <p class="text-xs font-bold text-slate-500">@ev.Date • @ev.Time</p>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+}
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+    
+    private FrontBlazor_AppiGenericaCsharp.Services.RequestModel requestItem = default!;
+    private bool errorLoading = false;
+    private bool showSuccessResponse = false;
+    private bool isInfoRequestPending = false;
+    private bool showAddEvidencePanel = false;
+    private bool isUploading = false;
+
+    // Variables para el Escenario 1 (Formulario Naranja)
+    private string infoResponseText = "";
+    private List<FileItem> infoResponseFiles = new();
+    private bool isSubmittingResponse = false;
+
+    // Variables para el Escenario 2 (Formulario Azul)
+    private List<FileItem> archivosTemporales = new();
+
+    public class FileItem {
+        public string Name { get; set; } = "";
+        public int Progress { get; set; }
+        public string PreviewUrl { get; set; } = "";
+    }
+
+    private string productImage = "";
+    private string productSku = "";
+    private string orderDate = "05 Feb 2026";
+    private string descriptionText = "g45g54"; 
+
+    public class TimelineEvent {
+        public string Date { get; set; } = "";
+        public string Time { get; set; } = "";
+        public string Description { get; set; } = "";
+        public string Type { get; set; } = "";
+    }
+
+    private List<TimelineEvent> timeline = new();
+
+    protected override void OnInitialized()
+    {
+        requestItem = ApiService.Requests.FirstOrDefault(r => r.Id == Id);
+        if (requestItem == null) { errorLoading = true; return; }
+
+        if (requestItem.Product.Contains("iPhone")) {
+            productImage = "https://images.unsplash.com/photo-1691256676376-357c3aa66c89?q=80&w=200";
+            productSku = "SKU-IPHONE";
+        }
+        else if (requestItem.Product.Contains("MacBook")) {
+            productImage = "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?q=80&w=300";
+            productSku = "SKU-MACBOOK";
+        }
+        else if (requestItem.Product.Contains("Audífonos") || requestItem.Product.Contains("Sony")) {
+            productImage = "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?q=80&w=200";
+            productSku = "SKU-SONY";
+        }
+        else {
+            productImage = "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?q=80&w=300";
+            productSku = "IPD-M2-256-GRY";
+        }
+
+        GenerarTimeline();
+    }
+
+    // Lógica Escenario 2 (Azul)
+    private async Task HandleFileSelected(InputFileChangeEventArgs e)
+    {
+        foreach (var file in e.GetMultipleFiles(5))
+        {
+            string url = "";
+            try
+            {
+                if (file.ContentType.StartsWith("image/"))
+                {
+                    long maxFileSize = 1024 * 1024 * 15; 
+                    var format = file.ContentType;
+                    var resizedImageFile = await file.RequestImageFileAsync(format, 800, 800);
+                    using var ms = new System.IO.MemoryStream();
+                    await resizedImageFile.OpenReadStream(maxFileSize).CopyToAsync(ms);
+                    url = $"data:{format};base64,{Convert.ToBase64String(ms.ToArray())}";
+                }
+            }
+            catch (Exception ex) { Console.WriteLine("Error: " + ex.Message); }
+
+            archivosTemporales.Add(new FileItem { Name = file.Name, Progress = 0, PreviewUrl = url });
+        }
+    }
+
+    private async Task GuardarEvidencias()
+    {
+        isUploading = true;
+        foreach (var file in archivosTemporales)
+        {
+            while (file.Progress < 100) { await Task.Delay(100); file.Progress += 25; StateHasChanged(); }
+            if (requestItem.Evidences == null) requestItem.Evidences = new List<string>();
+            if (!string.IsNullOrEmpty(file.PreviewUrl)) requestItem.Evidences.Add(file.PreviewUrl);
+        }
+        isUploading = false;
+        CerrarPanelEvidencias();
+        
+        timeline.Insert(0, new TimelineEvent { Date = DateTime.Now.ToString("dd MMM yyyy"), Time = DateTime.Now.ToString("hh:mm tt"), Description = "Nuevas evidencias adjuntadas", Type = "info" });
+        StateHasChanged();
+    }
+
+    private void CerrarPanelEvidencias() { showAddEvidencePanel = false; archivosTemporales.Clear(); }
+
+
+    // Lógica Escenario 1 (Naranja)
+    private async Task HandleInfoFileSelected(InputFileChangeEventArgs e)
+    {
+        foreach (var file in e.GetMultipleFiles(5))
+        {
+            string url = "";
+            try
+            {
+                if (file.ContentType.StartsWith("image/"))
+                {
+                    long maxFileSize = 1024 * 1024 * 15; 
+                    var format = file.ContentType;
+                    var resizedImageFile = await file.RequestImageFileAsync(format, 800, 800);
+                    using var ms = new System.IO.MemoryStream();
+                    await resizedImageFile.OpenReadStream(maxFileSize).CopyToAsync(ms);
+                    url = $"data:{format};base64,{Convert.ToBase64String(ms.ToArray())}";
+                }
+            }
+            catch (Exception ex) { Console.WriteLine("Error: " + ex.Message); }
+
+            infoResponseFiles.Add(new FileItem { Name = file.Name, Progress = 0, PreviewUrl = url });
+        }
+    }
+
+    private async Task SubmitInfoResponse()
+    {
+        isSubmittingResponse = true;
+        foreach (var file in infoResponseFiles)
+        {
+            while (file.Progress < 100) { await Task.Delay(100); file.Progress += 25; StateHasChanged(); }
+            if (requestItem.Evidences == null) requestItem.Evidences = new List<string>();
+            if (!string.IsNullOrEmpty(file.PreviewUrl)) requestItem.Evidences.Add(file.PreviewUrl);
+        }
+        
+        requestItem.Status = "En revisión";
+        isInfoRequestPending = false;
+        
+        isSubmittingResponse = false;
+        showSuccessResponse = true;
+        
+        timeline.Insert(0, new TimelineEvent { Date = DateTime.Now.ToString("dd MMM yyyy"), Time = DateTime.Now.ToString("hh:mm tt"), Description = "Respuesta enviada al equipo", Type = "info" });
+        StateHasChanged();
+    }
+
+
+    private void GenerarTimeline()
+    {
+        timeline.Clear();
+        timeline.Add(new TimelineEvent { Date = requestItem.Date, Time = "10:30 AM", Description = "Solicitud creada", Type = "created" });
+        if (requestItem.Status != "Pendiente") 
+            timeline.Add(new TimelineEvent { Date = requestItem.Date, Time = "11:45 AM", Description = "En revisión por administrador", Type = "review" });
+        if (requestItem.Status == "En espera de información")
+        {
+            timeline.Add(new TimelineEvent { Date = requestItem.Date, Time = "02:15 PM", Description = "Información adicional solicitada", Type = "info" });
+            isInfoRequestPending = true;
+        }
+        timeline.Reverse(); 
+    }
+
+    private void Volver() => NavigationManager.NavigateTo("/mis-solicitudes");
+    private void Reintentar() { errorLoading = false; OnInitialized(); }
+
+    private string GetStatusColor(string status) => status switch {
+        "Pendiente" => "bg-yellow-100 text-yellow-800 border-yellow-200",
+        "En revisión" => "bg-blue-100 text-blue-800 border-blue-200",
+        "En espera de información" => "bg-orange-100 text-orange-800 border-orange-200",
+        _ => "bg-slate-100 text-slate-800 border-slate-200"
+    };
+
+    private RenderFragment GetTimelineIcon(string type) => builder => {
+        if (type == "created") builder.AddMarkupContent(0, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\"><path d=\"M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z\"/></svg>");
+        else if (type == "info") builder.AddMarkupContent(0, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#ea580c\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" y1=\"8\" x2=\"12\" y2=\"12\"/><line x1=\"12\" y1=\"16\" x2=\"12.01\" y2=\"16\"/></svg>");
+        else builder.AddMarkupContent(0, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg>");
+    };
+}

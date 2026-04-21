@@ -1,0 +1,185 @@
+@page "/"
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+@inject NavigationManager NavManager
+
+<PageTitle>GarantíaPro - Acceso</PageTitle>
+
+<div class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 flex items-center justify-center p-4 relative overflow-hidden">
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute -top-40 -right-40 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-40 -left-40 w-96 h-96 bg-blue-800/20 rounded-full blur-3xl"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-blue-600/5 rounded-full blur-3xl"></div>
+    </div>
+
+    <div class="w-full max-w-4xl grid lg:grid-cols-2 gap-0 relative z-10 transition-all duration-500">
+        <div class="hidden lg:flex flex-col justify-between bg-gradient-to-br from-blue-600 to-blue-800 rounded-3xl rounded-r-none p-10 text-white relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-blue-600/50 to-transparent pointer-events-none"></div>
+            
+            <div class="relative z-10">
+                <div class="flex items-center gap-3 mb-12">
+                    <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                    </div>
+                    <span class="font-extrabold text-xl tracking-tight">GarantíaPro</span>
+                </div>
+                <h2 class="text-3xl font-extrabold leading-tight mb-4">
+                    Gestión inteligente de garantías y devoluciones
+                </h2>
+                <p class="text-blue-100 text-sm leading-relaxed">
+                    Plataforma centralizada para el seguimiento, aprobación y resolución de solicitudes de garantía y devoluciones en tiempo real.
+                </p>
+            </div>
+
+            <div class="relative z-10 space-y-3 mt-8">
+                <div class="flex items-center gap-3 bg-white/10 backdrop-blur-sm rounded-xl px-4 py-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-200 shrink-0"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span class="text-sm font-medium text-blue-50">Portal para clientes y administradores</span>
+                </div>
+                <div class="flex items-center gap-3 bg-white/10 backdrop-blur-sm rounded-xl px-4 py-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-200 shrink-0"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                    <span class="text-sm font-medium text-blue-50">Revisión y aprobación en 48 horas</span>
+                </div>
+                <div class="flex items-center gap-3 bg-white/10 backdrop-blur-sm rounded-xl px-4 py-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-200 shrink-0"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+                    <span class="text-sm font-medium text-blue-50">Panel de métricas en tiempo real</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-3xl lg:rounded-l-none p-8 md:p-10 flex flex-col justify-center">
+            <h1 class="text-2xl font-extrabold text-slate-900 mb-1">Acceso al Sistema</h1>
+            <p class="text-slate-500 text-sm mb-8">Ingresa tus credenciales para continuar</p>
+
+            <div class="mb-6">
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Tipo de acceso</label>
+                <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1 rounded-xl">
+                    <button type="button" @onclick='() => SetRole("Cliente")' class="py-2.5 rounded-lg text-sm font-bold transition-all @(role == "Cliente" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700")">
+                        Cliente
+                    </button>
+                    <button type="button" @onclick='() => SetRole("Administrador")' class="py-2.5 rounded-lg text-sm font-bold transition-all @(role == "Administrador" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700")">
+                        Administrador
+                    </button>
+                    <button type="button" @onclick='() => SetRole("Proveedor")' class="py-2.5 rounded-lg text-sm font-bold transition-all @(role == "Proveedor" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700")">
+                        Proveedor
+                    </button>
+                </div>
+            </div>
+
+            <form @onsubmit="HandleLogin" class="space-y-4">
+                <div class="space-y-1.5">
+                    <label class="text-sm font-bold text-slate-700">Correo electrónico</label>
+                    <div class="relative">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                        <input type="email" placeholder="ejemplo@empresa.com" @bind="email" @bind:event="oninput" required
+                               class="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-xl py-3 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400" />
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <label class="text-sm font-bold text-slate-700">Contraseña</label>
+                        <button type="button" class="text-xs font-bold text-blue-600 hover:text-blue-700">¿Olvidaste tu contraseña?</button>
+                    </div>
+                    <div class="relative">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <input type="@(showPassword ? "text" : "password")" placeholder="••••••••" @bind="password" @bind:event="oninput" required
+                               class="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-xl py-3 pl-10 pr-12 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all" />
+                        <button type="button" @onclick="TogglePassword" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
+                            @if (showPassword)
+                            {
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+                            }
+                            else
+                            {
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            }
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" disabled="@loading"
+                        class="w-full bg-slate-900 text-white rounded-xl py-3.5 font-bold flex items-center justify-center gap-2 hover:bg-slate-800 transition-all active:scale-[0.98] shadow-lg shadow-slate-200 disabled:opacity-70 disabled:cursor-not-allowed mt-2">
+                    @if (loading)
+                    {
+                        <div class="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                    }
+                    else
+                    {
+                        <span>Iniciar sesión</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    }
+                </button>
+            </form>
+
+            <div class="mt-6 pt-6 border-t border-slate-100">
+                <p class="text-xs text-slate-500 text-center mb-3">Acceso rápido de demostración</p>
+                <button type="button" @onclick="FillDemo"
+                        class="w-full py-2.5 border border-dashed border-slate-300 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50 hover:border-slate-400 transition-all">
+                    Usar credenciales de demo (@role)
+                </button>
+            </div>
+
+            <p class="text-center text-xs text-slate-400 mt-6">
+                ¿Necesitas ayuda? <a href="#" class="text-blue-600 font-bold hover:underline">Soporte Técnico</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string role = "Cliente";
+    private string email = "";
+    private string password = "";
+    private bool showPassword = false;
+    private bool loading = false;
+
+    private void SetRole(string selectedRole)
+    {
+        role = selectedRole;
+    }
+
+    private void TogglePassword()
+    {
+        showPassword = !showPassword;
+    }
+
+    private void FillDemo()
+    {
+        if (role == "Cliente")
+        {
+            email = "cliente@demo.com";
+            password = "demo123";
+        }
+        else if (role == "Administrador")
+        {
+            email = "admin@demo.com";
+            password = "admin123";
+        }
+        else
+        {
+            email = "proveedor@demo.com";
+            password = "prov123";
+        }
+    }
+
+    private void HandleLogin()
+{
+    // ... lógica de validación de email y password ...
+
+    if (email == "admin@demo.com" && password == "admin123")
+    {
+        NavManager.NavigateTo("/admin-dashboard");
+    }
+    else if (email == "proveedor@demo.com" && password == "prov123")
+    {
+        // 👈 ESTA RUTA DEBE SER IDÉNTICA AL @PAGE DE TU NUEVO ARCHIVO
+        NavManager.NavigateTo("/proveedor/casos-asignados");
+    }
+    else if (email == "cliente@demo.com" && password == "demo123")
+    {
+        NavManager.NavigateTo("/mis-solicitudes");
+    }
+}
+}
+}

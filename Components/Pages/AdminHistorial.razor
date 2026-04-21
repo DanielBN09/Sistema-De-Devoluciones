@@ -1,0 +1,168 @@
+@page "/admin-historial"
+@layout Layout.DashboardLayout
+@inject NavigationManager NavManager
+@inject FrontBlazor_AppiGenericaCsharp.Services.ApiService ApiService
+@rendermode InteractiveServer
+
+<div class="space-y-6 animate-in fade-in duration-500">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-black text-slate-900 tracking-tight">Historial de Casos</h1>
+            <p class="text-slate-500 font-medium">Consulta todas las decisiones tomadas y casos cerrados.</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center gap-4">
+            <div class="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-blue-600"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+            </div>
+            <div>
+                <p class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Total cerrados</p>
+                <p class="text-3xl font-black text-slate-900">@CasosResueltos.Count()</p>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center gap-4">
+            <div class="w-14 h-14 bg-emerald-50 rounded-2xl flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-emerald-600"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div>
+                <p class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Total aprobados</p>
+                <p class="text-3xl font-black text-emerald-600">@CasosResueltos.Count(r => r.Status == "Aprobado")</p>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center gap-4">
+            <div class="w-14 h-14 bg-rose-50 rounded-2xl flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-rose-600"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            </div>
+            <div>
+                <p class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Total rechazados</p>
+                <p class="text-3xl font-black text-rose-600">@CasosResueltos.Count(r => r.Status == "Rechazado")</p>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center gap-4">
+            <div class="w-14 h-14 bg-indigo-50 rounded-2xl flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-indigo-600"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+            </div>
+            <div>
+                <p class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Con proveedor</p>
+                <p class="text-3xl font-black text-indigo-600">0</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-widest mb-2">Estado</label>
+                <select @bind="statusFilter" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 outline-none cursor-pointer">
+                    <option value="Todos">Todos los estados</option>
+                    <option value="Aprobado">Aprobado</option>
+                    <option value="Rechazado">Rechazado</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-widest mb-2">Desde</label>
+                <input type="date" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 outline-none" />
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-widest mb-2">Hasta</label>
+                <input type="date" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 outline-none" />
+            </div>
+            <div class="flex items-end">
+                <div class="w-full relative">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="text" @bind="searchTerm" @bind:event="oninput" placeholder="Buscar por ID o Producto..." class="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 pl-11 pr-4 text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 outline-none" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-[2rem] border border-slate-200 shadow-xl overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                        <th class="px-8 py-5">ID Solicitud</th>
+                        <th class="px-8 py-5">Cliente</th>
+                        <th class="px-8 py-5">Producto</th>
+                        <th class="px-8 py-5">Fecha Creación</th>
+                        <th class="px-8 py-5">Estado</th>
+                        <th class="px-8 py-5">Decidido por</th>
+                        <th class="px-8 py-5 text-right">Acción</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @if (!CasosFiltrados.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="px-8 py-20 text-center">
+                                <div class="flex flex-col items-center justify-center opacity-40">
+                                    <svg class="mb-4 text-slate-400" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                                    <p class="text-xl font-black text-slate-900">Historial vacío</p>
+                                    <p class="text-sm font-bold text-slate-500">No hay casos cerrados que coincidan con tu búsqueda.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var req in CasosFiltrados.OrderByDescending(r => r.Id))
+                        {
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="px-8 py-6 font-black text-slate-900">@req.Id</td>
+                                <td class="px-8 py-6 text-sm font-bold text-slate-700">Juan Pérez</td>
+                                <td class="px-8 py-6 text-sm font-bold text-slate-700">@req.Product</td>
+                                <td class="px-8 py-6 text-sm font-bold text-slate-500">@req.Date</td>
+                                <td class="px-8 py-6">
+                                    <span class="px-3 py-1 @GetStatusColor(req.Status) border rounded-full text-[10px] font-black uppercase tracking-wider">
+                                        @req.Status
+                                    </span>
+                                </td>
+                                <td class="px-8 py-6 text-sm font-bold text-slate-500">Admin García</td>
+                                <td class="px-8 py-6 text-right">
+                                    <button class="bg-white border border-slate-300 text-slate-700 px-6 py-2.5 rounded-xl text-xs font-black hover:bg-slate-50 shadow-sm transition-all">
+                                        Ver detalle
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string searchTerm = "";
+    private string statusFilter = "Todos";
+
+    // 1. Extraemos SOLO los casos que ya fueron cerrados (Aprobado o Rechazado)
+    private IEnumerable<FrontBlazor_AppiGenericaCsharp.Services.RequestModel> CasosResueltos =>
+        ApiService.Requests.Where(r => r.Status == "Aprobado" || r.Status == "Rechazado");
+
+    // 2. Aplicamos la lógica de búsqueda en tiempo real de la tabla
+    private IEnumerable<FrontBlazor_AppiGenericaCsharp.Services.RequestModel> CasosFiltrados =>
+        CasosResueltos.Where(r =>
+            (statusFilter == "Todos" || r.Status == statusFilter) &&
+            (string.IsNullOrWhiteSpace(searchTerm) || 
+             r.Id.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) || 
+             r.Product.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+        );
+
+    // 3. Método para mantener la coherencia visual con los colores de tu Figma
+    private string GetStatusColor(string status)
+    {
+        return status switch
+        {
+            "Aprobado" => "bg-emerald-100 text-emerald-800 border-emerald-200",
+            "Rechazado" => "bg-rose-100 text-rose-800 border-rose-200",
+            "Con proveedor" => "bg-indigo-100 text-indigo-800 border-indigo-200",
+            _ => "bg-slate-100 text-slate-800 border-slate-200"
+        };
+    }
+}

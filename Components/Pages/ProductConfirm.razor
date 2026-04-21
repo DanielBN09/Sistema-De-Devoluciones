@@ -1,0 +1,67 @@
+@page "/cliente/pedidos/{OrderNumber}/confirmar/{Sku}"
+@layout Layout.DashboardLayout
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+
+<div class="min-h-screen bg-slate-50/30 p-4 md:p-8">
+    <div class="max-w-4xl mx-auto space-y-6">
+        <button @onclick="HandleCancel" class="flex items-center gap-2 text-slate-500 font-bold hover:text-slate-800 transition-all">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            Volver a productos
+        </button>
+
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden">
+            <div class="p-8 md:p-12 text-center">
+                <div class="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-6 text-blue-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+                </div>
+
+                <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 mb-2">¿Deseas iniciar una solicitud para este producto?</h1>
+                <p class="text-slate-500 mb-10">Revisa los detalles antes de continuar</p>
+
+                <div class="bg-slate-50 rounded-3xl p-6 md:p-8 mb-10 text-left border border-slate-100 flex flex-col md:flex-row gap-8 items-center">
+                    <div class="w-48 h-48 bg-white rounded-2xl border border-slate-200 p-2 overflow-hidden shrink-0 shadow-sm">
+                        <img src="@productImage" alt="Producto" class="w-full h-full object-contain" />
+                    </div>
+                    <div class="flex-1 space-y-5">
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Producto seleccionado</p>
+                            <h3 class="text-xl font-extrabold text-slate-900">@productName</h3>
+                            <p class="text-sm font-medium text-slate-500">SKU: @Sku</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 bg-white rounded-lg flex items-center justify-center text-slate-400 border border-slate-100 shadow-sm">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+                                </div>
+                                <div><p class="text-[10px] font-bold text-slate-400 uppercase">Pedido</p><p class="text-sm font-bold text-slate-700">@OrderNumber</p></div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 bg-white rounded-lg flex items-center justify-center text-slate-400 border border-slate-100 shadow-sm">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                </div>
+                                <div><p class="text-[10px] font-bold text-slate-400 uppercase">Fecha</p><p class="text-sm font-bold text-slate-700">15 Feb 2026</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <button @onclick="HandleCancel" class="w-full sm:w-auto px-10 py-3.5 border border-slate-300 rounded-2xl font-bold text-slate-600">Cancelar</button>
+                    <button @onclick="HandleConfirm" class="w-full sm:w-auto px-10 py-3.5 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 transition-all">Confirmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string OrderNumber { get; set; } = string.Empty;
+    [Parameter] public string Sku { get; set; } = string.Empty;
+
+    private string productName = "iPhone 15 Pro Max";
+    private string productImage = "https://images.unsplash.com/photo-1691256676376-357c3aa66c89?q=80&w=200";
+
+    private void HandleConfirm() => NavigationManager.NavigateTo($"/cliente/pedidos/{OrderNumber}/confirmado/{Sku}");
+    private void HandleCancel() => NavigationManager.NavigateTo($"/pedido-detalle/{OrderNumber}");
+}

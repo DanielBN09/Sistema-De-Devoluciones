@@ -1,0 +1,237 @@
+@page "/admin-solicitud/{Id}/decision"
+@layout Layout.DashboardLayout
+@inject NavigationManager NavManager
+@inject FrontBlazor_AppiGenericaCsharp.Services.ApiService ApiService
+@rendermode InteractiveServer
+
+@if (requestItem == null)
+{
+    <div class="min-h-screen bg-slate-50 flex items-center justify-center">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+    </div>
+}
+else if (showSuccess)
+{
+    <div class="min-h-screen bg-slate-50 p-8 flex items-center justify-center animate-in zoom-in duration-500">
+        <div class="max-w-2xl w-full">
+            <div class="p-12 border border-slate-200 bg-white rounded-[2rem] shadow-sm text-center">
+                <div class="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 @(finalDecisionType == "approve" ? "bg-emerald-100" : "bg-rose-100")">
+                    @if (finalDecisionType == "approve")
+                    {
+                        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-emerald-600"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    }
+                    else
+                    {
+                        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-rose-600"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                    }
+                </div>
+                
+                <h1 class="text-2xl font-black text-slate-900 mb-3">Decisión registrada correctamente</h1>
+                <p class="text-slate-600 mb-8 font-medium">La decisión ha sido procesada y el cliente ha sido notificado del resultado.</p>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 mb-8 text-left">
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <p class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Solicitud</p>
+                            <p class="text-sm text-slate-900 font-black">@requestItem.Id</p>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Decisión</p>
+                            <span class="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest @(finalDecisionType == "approve" ? "bg-emerald-100 text-emerald-800 border border-emerald-200" : "bg-rose-100 text-rose-800 border border-rose-200")">
+                                @(finalDecisionType == "approve" ? "Aprobado" : "Rechazado")
+                            </span>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Motivo Registrado</p>
+                        <p class="text-sm font-medium text-slate-700 bg-white p-3 rounded-lg border border-slate-100">@motivo</p>
+                    </div>
+                </div>
+
+                <button @onclick='() => NavManager.NavigateTo("/admin-dashboard")' class="bg-slate-900 text-white px-8 py-3 rounded-xl font-black hover:bg-slate-800 transition-colors">
+                    Volver al dashboard
+                </button>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="min-h-screen bg-slate-50 animate-in fade-in duration-500">
+        <header class="bg-white border-b border-slate-200 px-8 py-4 flex items-center justify-between sticky top-0 z-30">
+            <button @onclick="Volver" class="flex items-center gap-2 px-3 py-2 text-sm font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
+                Volver a la revisión del caso
+            </button>
+        </header>
+
+        <main class="max-w-3xl mx-auto px-6 py-8">
+            <div class="mb-8">
+                <h1 class="text-3xl font-black text-slate-900 mb-2">Tomar decisión final</h1>
+                <p class="text-slate-500 font-medium">Aprueba o rechaza esta solicitud de garantía de manera definitiva.</p>
+            </div>
+
+            <div class="bg-white p-8 rounded-t-[2rem] border border-slate-200 border-b-0 shadow-sm">
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
+                    <div>
+                        <p class="text-xs font-bold text-slate-500 mb-1">Solicitud</p>
+                        <p class="text-lg font-black text-blue-600">@requestItem.Id</p>
+                        <span class="inline-block mt-2 px-3 py-1 rounded-full text-[10px] font-black border bg-blue-100 text-blue-800 border-blue-200 uppercase">
+                            @requestItem.Status
+                        </span>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-slate-500 mb-1">Cliente</p>
+                        <p class="text-sm font-black text-slate-900">Juan Pérez</p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-slate-500 mb-1">Producto</p>
+                        <p class="text-sm font-black text-slate-900">@requestItem.Product</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-8 rounded-b-[2rem] border border-slate-200 shadow-sm">
+                <h2 class="text-lg font-black text-slate-900 mb-6">Registrar decisión final</h2>
+
+                <div class="grid grid-cols-2 gap-4 mb-8">
+                    <button @onclick='() => IntentarDecision("approve")' 
+                            class="group relative overflow-hidden border-2 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 hover:border-emerald-400 rounded-2xl p-8 transition-all hover:shadow-lg hover:shadow-emerald-100 text-center">
+                        <div class="w-16 h-16 bg-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="text-white"><polyline points="20 6 9 17 4 12"/></svg>
+                        </div>
+                        <p class="text-lg font-black text-emerald-900">Aprobar solicitud</p>
+                    </button>
+
+                    <button @onclick='() => IntentarDecision("reject")' 
+                            class="group relative overflow-hidden border-2 border-rose-200 bg-rose-50 hover:bg-rose-100 hover:border-rose-400 rounded-2xl p-8 transition-all hover:shadow-lg hover:shadow-rose-100 text-center">
+                        <div class="w-16 h-16 bg-rose-500 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="text-white"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </div>
+                        <p class="text-lg font-black text-rose-900">Rechazar solicitud</p>
+                    </button>
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="text-sm font-bold text-slate-700">Motivo de la decisión <span class="text-rose-600">*</span></label>
+                        <span class="text-xs font-bold text-slate-400">@motivo.Length caracteres</span>
+                    </div>
+                    <textarea @bind="motivo" @bind:event="oninput" rows="5" placeholder="Explica claramente el motivo de tu decisión..."
+                              class="w-full bg-slate-50 border @(validationError ? "border-rose-400 focus:ring-rose-400" : "border-slate-200 focus:ring-blue-500") rounded-xl p-4 text-sm font-medium focus:outline-none focus:ring-2 resize-none transition-all"></textarea>
+                    
+                    @if (validationError)
+                    {
+                        <div class="flex items-center gap-2 mt-3 text-rose-600 bg-rose-50 p-3 rounded-lg border border-rose-100 animate-in slide-in-from-top-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            <span class="text-sm font-bold">El motivo es obligatorio antes de confirmar la decisión.</span>
+                        </div>
+                    }
+                </div>
+
+                <div class="space-y-3 mt-8">
+                    <div class="flex items-center gap-3 bg-amber-50 border border-amber-200 rounded-xl p-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-amber-600"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        <p class="text-xs font-bold text-amber-800">Esta acción no puede deshacerse una vez confirmada.</p>
+                    </div>
+                    <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-slate-500"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <p class="text-xs font-bold text-slate-600">El motivo interno no será visible para el cliente.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    @if (showConfirmModal)
+    {
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 animate-in fade-in duration-200 px-4">
+            <div class="bg-white rounded-[2rem] p-8 max-w-md w-full shadow-2xl animate-in zoom-in-95 duration-200">
+                <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 @(pendingDecision == "approve" ? "bg-emerald-100 text-emerald-600" : "bg-rose-100 text-rose-600")">
+                    @if (pendingDecision == "approve")
+                    {
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    }
+                    else
+                    {
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                    }
+                </div>
+
+                <h2 class="text-xl font-black text-slate-900 text-center mb-3">
+                    @(pendingDecision == "approve" ? "¿Confirmas la aprobación?" : "¿Confirmas el rechazo?")
+                </h2>
+                <p class="text-sm font-medium text-slate-500 text-center mb-8">Esta acción actualizará el estado y notificará al cliente.</p>
+
+                <div class="flex gap-3">
+                    <button @onclick="CancelarDecision" class="flex-1 py-3 px-4 rounded-xl font-black text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">
+                        Cancelar
+                    </button>
+                    <button @onclick="ConfirmarDecision" class="flex-1 py-3 px-4 rounded-xl font-black text-white transition-colors @(pendingDecision == "approve" ? "bg-emerald-600 hover:bg-emerald-700" : "bg-rose-600 hover:bg-rose-700")">
+                        Sí, confirmar
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+    
+    private FrontBlazor_AppiGenericaCsharp.Services.RequestModel requestItem = default!;
+    
+    private string motivo = "";
+    private bool validationError = false;
+    private string? pendingDecision = null;
+    private bool showConfirmModal = false;
+    private bool showSuccess = false;
+    private string? finalDecisionType = null;
+
+    protected override void OnInitialized()
+    {
+        requestItem = ApiService.Requests.FirstOrDefault(r => r.Id == Id)!;
+    }
+
+    private void Volver()
+    {
+        NavManager.NavigateTo($"/admin-solicitud/{Id}");
+    }
+
+    private void IntentarDecision(string type)
+    {
+        // 1. Valida que el administrador haya escrito un motivo antes de darle clic a Aprobar/Rechazar
+        if (string.IsNullOrWhiteSpace(motivo))
+        {
+            validationError = true;
+            return;
+        }
+
+        validationError = false;
+        pendingDecision = type;
+        showConfirmModal = true; // 2. Muestra el pop-up de confirmación
+    }
+
+    private void CancelarDecision()
+    {
+        showConfirmModal = false;
+        pendingDecision = null;
+    }
+
+    private void ConfirmarDecision()
+    {
+        // 3. Aplica los cambios en la base de datos (ApiService)
+        if (pendingDecision == "approve")
+        {
+            requestItem.Status = "Aprobado";
+        }
+        else if (pendingDecision == "reject")
+        {
+            requestItem.Status = "Rechazado";
+        }
+
+        finalDecisionType = pendingDecision;
+        showConfirmModal = false;
+        showSuccess = true; // 4. Muestra la pantalla verde o roja de éxito
+    }
+}

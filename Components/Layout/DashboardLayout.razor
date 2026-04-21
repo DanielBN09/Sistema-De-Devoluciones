@@ -1,0 +1,116 @@
+@inherits LayoutComponentBase
+@inject NavigationManager NavigationManager
+
+<div class="min-h-screen bg-slate-50 flex">
+    <aside class="w-[260px] @(NavigationManager.Uri.Contains("admin") ? "bg-[#1E293B]" : "bg-white") border-r border-slate-200 flex-col hidden lg:flex transition-all duration-300">
+        <div class="h-20 flex items-center px-6">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-white">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="font-black @(NavigationManager.Uri.Contains("admin") ? "text-white" : "text-slate-900") tracking-tight">GarantíaPro</h2>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">@(NavigationManager.Uri.Contains("admin") ? "SISTEMA ADMINISTRATIVO" : "PORTAL CLIENTE")</p>
+                </div>
+            </div>
+        </div>
+        <div class="px-4 mb-6 mt-2">
+            <div class="@(NavigationManager.Uri.Contains("admin") ? "bg-slate-800/40 border-slate-700" : "bg-slate-50 border-slate-100") border rounded-2xl p-4 flex items-center gap-3 relative">
+                <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-black">@(NavigationManager.Uri.Contains("admin") ? "AG" : "JP")</div>
+                <div class="overflow-hidden">
+                    <p class="text-sm font-black @(NavigationManager.Uri.Contains("admin") ? "text-white" : "text-slate-900") truncate">@(NavigationManager.Uri.Contains("admin") ? "Admin García" : "Juan Pérez")</p>
+                    <p class="text-[10px] font-bold text-slate-500 uppercase">@(NavigationManager.Uri.Contains("admin") ? "Administrador" : "Cliente")</p>
+                </div>
+                <span class="absolute top-4 right-4 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-slate-800"></span>
+            </div>
+        </div>
+        <nav class="flex-1 px-4 space-y-1.5">
+            <p class="px-3 text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-3">Navegación</p>
+            @if (NavigationManager.Uri.Contains("admin"))
+            {
+                <a href="/admin-dashboard" class="flex items-center gap-3 px-4 py-3 @(GetActiveClass("/admin-dashboard")) rounded-xl font-bold transition-all group">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+                    <span class="text-sm">Dashboard</span>
+                </a>
+                <a href="/admin-historial" class="flex items-center gap-3 px-4 py-3 @(GetActiveClass("/admin-historial")) rounded-xl font-bold transition-all group">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg>
+                    <span class="text-sm">Historial de Casos</span>
+                </a>
+                <a href="/admin-reportes" class="flex items-center gap-3 px-4 py-3 @(GetActiveClass("/admin-reportes")) rounded-xl font-bold transition-all group">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                    <span class="text-sm">Reportes</span>
+                </a>
+            }
+            else
+            {
+                <a href="/mis-solicitudes" class="flex items-center gap-3 px-4 py-3 @(GetActiveClass("/mis-solicitudes")) rounded-xl font-bold transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+                    <span class="text-sm">Mis Solicitudes</span>
+                </a>
+                <a href="/mis-pedidos" class="flex items-center gap-3 px-4 py-3 @(GetActiveClass("/mis-pedidos")) rounded-xl font-bold transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+                    <span class="text-sm">Mis Pedidos</span>
+                </a>
+            }
+        </nav>
+        <div class="p-4 border-t @(NavigationManager.Uri.Contains("admin") ? "border-slate-800" : "border-slate-100")">
+            <a href="/" class="w-full flex items-center gap-3 px-4 py-3 text-slate-400 hover:text-rose-500 font-bold transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                <span class="text-sm">Cerrar Sesión</span>
+            </a>
+        </div>
+    </aside>
+    <main class="flex-1 flex flex-col min-w-0">
+        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-8 sticky top-0 z-40">
+            <div class="flex items-center gap-4">
+                <div class="flex items-center text-sm font-bold text-slate-400">
+                    <span class="uppercase tracking-widest text-[10px]">@(NavigationManager.Uri.Contains("admin") ? "Administrador" : "Cliente")</span>
+                    <svg class="mx-2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m9 18 6-6-6-6"/></svg>
+                    <span class="text-slate-900">@GetCurrentPageName()</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="p-2 bg-slate-50 rounded-lg relative">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                    <span class="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full"></span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="text-right hidden sm:block">
+                        <p class="text-sm font-black text-slate-900 leading-none">@(NavigationManager.Uri.Contains("admin") ? "Admin García" : "Juan Pérez")</p>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase mt-1">@(NavigationManager.Uri.Contains("admin") ? "Administrador" : "Cliente")</p>
+                    </div>
+                    <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold shadow-lg shadow-blue-200">@(NavigationManager.Uri.Contains("admin") ? "AG" : "JP")</div>
+                </div>
+            </div>
+        </header>
+        <div class="flex-1 overflow-y-auto p-8">
+            <div class="max-w-7xl mx-auto">
+                @Body
+            </div>
+        </div>
+    </main>
+</div>
+
+@code {
+    private string GetActiveClass(string page)
+    {
+        var currentUri = "/" + NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
+        bool isActive = currentUri.StartsWith(page);
+        bool isAdmin = NavigationManager.Uri.Contains("admin");
+        if (isActive) return "bg-blue-600 text-white shadow-lg shadow-blue-600/30";
+        return isAdmin ? "text-slate-400 hover:bg-slate-800 hover:text-white" : "text-slate-600 hover:bg-slate-50";
+    }
+
+    private string GetCurrentPageName()
+    {
+        var uri = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
+        if (uri.Contains("admin-dashboard")) return "Dashboard de Operaciones";
+        if (uri.Contains("admin-historial")) return "Historial de Decisiones";
+        if (uri.Contains("admin-reportes")) return "Analítica y Reportes";
+        if (uri.Contains("mis-solicitudes")) return "Mis Solicitudes";
+        return "Inicio";
+    }
+   
+}

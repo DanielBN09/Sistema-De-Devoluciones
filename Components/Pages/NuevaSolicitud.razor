@@ -1,0 +1,243 @@
+@page "/nueva-solicitud/{OrderNumber}/{Sku}"
+@layout Layout.DashboardLayout
+@inject NavigationManager NavigationManager
+@inject FrontBlazor_AppiGenericaCsharp.Services.ApiService ApiService
+@rendermode InteractiveServer
+
+<div class="max-w-4xl mx-auto space-y-6 pb-12 mt-4">
+    <div class="flex items-center gap-4 mb-8">
+        <button @onclick='() => NavigationManager.NavigateTo($"/pedido-detalle/{OrderNumber}")' 
+                class="p-2 text-slate-500 hover:bg-white rounded-xl border border-slate-200 shadow-sm transition-all shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">Nueva Solicitud</h1>
+            <p class="text-slate-500 text-sm font-medium">Completa los detalles para tu reporte técnico</p>
+        </div>
+    </div>
+
+    <div class="bg-slate-50 border border-slate-200 rounded-3xl p-6 md:p-8 shadow-sm flex flex-col md:flex-row gap-6 items-center animate-in fade-in duration-500">
+        <div class="w-32 h-32 bg-white rounded-2xl border border-slate-200 p-2 shrink-0 shadow-sm flex items-center justify-center overflow-hidden">
+            <img src="@productImage" alt="Producto" class="w-full h-full object-contain" />
+        </div>
+        <div class="flex-1">
+            <p class="text-sm font-bold text-slate-500 mb-1">Has seleccionado:</p>
+            <p class="text-xl font-extrabold text-slate-900">@productName</p>
+            <div class="flex flex-wrap gap-3 mt-3">
+                <span class="bg-white px-3 py-1.5 rounded-xl border border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Pedido: @OrderNumber</span>
+                <span class="bg-white px-3 py-1.5 rounded-xl border border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">SKU: @Sku</span>
+                <span class="bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-100 text-[11px] font-bold text-blue-600 uppercase tracking-wider">Comprados: @maxQty</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-[32px] border border-slate-200 p-8 md:p-10 shadow-sm relative overflow-hidden">
+        <div class="space-y-8">
+            
+            <div class="space-y-2">
+                <label class="text-sm font-bold text-slate-800">Motivo de la solicitud <span class="text-rose-500">*</span></label>
+                <div class="relative">
+                    <select @bind="reason" class="w-full bg-slate-50/50 border border-slate-200 rounded-xl py-3.5 px-4 text-sm text-slate-700 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50 transition-all appearance-none">
+                        <option value="">Selecciona un motivo</option>
+                        <option value="Producto defectuoso">Producto defectuoso</option>
+                        <option value="Producto incorrecto">Producto incorrecto</option>
+                        <option value="Daño físico">Daño físico</option>
+                        <option value="No cumple expectativas">No cumple expectativas</option>
+                    </select>
+                    <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <div class="flex justify-between items-center">
+                    <label class="text-sm font-bold text-slate-800">Descripción detallada <span class="text-rose-500">*</span></label>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase">@description.Length / 500</span>
+                </div>
+                <textarea @bind="description" @bind:event="oninput" rows="5" maxlength="500"
+                          placeholder="Describe el problema detalladamente. Incluye fallas técnicas o daños observados..." 
+                          class="w-full bg-slate-50/50 border border-slate-200 rounded-xl py-3.5 px-4 text-sm text-slate-700 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50 resize-none transition-all"></textarea>
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-sm font-bold text-slate-800">Cantidad a gestionar <span class="text-rose-500">*</span></label>
+                <div class="flex flex-col gap-2">
+                    <div class="relative w-full sm:w-48">
+                        <input type="number" @bind="quantity" min="1" max="@maxQty" 
+                               class="w-full bg-slate-50/50 border @(string.IsNullOrEmpty(quantityError) ? "border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-50" : "border-rose-500 bg-rose-50") rounded-xl py-3.5 px-4 text-sm text-slate-700 focus:outline-none transition-all" />
+                    </div>
+                    @if (!string.IsNullOrEmpty(quantityError))
+                    {
+                        <p class="text-[12px] font-bold text-rose-500 flex items-center gap-1 animate-in slide-in-from-left-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            @quantityError
+                        </p>
+                    }
+                    else
+                    {
+                        <p class="text-[12px] font-medium text-slate-500">Máximo disponible: @maxQty unidades</p>
+                    }
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <label class="text-sm font-bold text-slate-800 block mb-1">¿Qué solución prefieres? <span class="text-rose-500">*</span></label>
+                <div class="grid grid-cols-1 gap-3">
+                    @foreach (var sol in new[] { "Reembolso", "Cambio", "Reparación" })
+                    {
+                        <div @onclick="() => solution = sol" 
+                             class="flex items-center justify-between p-5 rounded-2xl border-2 cursor-pointer transition-all @(solution == sol ? "border-blue-500 bg-blue-50/40 shadow-sm" : "border-slate-100 bg-white hover:border-slate-200")">
+                            <div class="flex items-center gap-4">
+                                <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all @(solution == sol ? "border-blue-600 bg-blue-600 shadow-md shadow-blue-200" : "border-slate-300")">
+                                    @if (solution == sol) { <div class="w-2.5 h-2.5 rounded-full bg-white"></div> }
+                                </div>
+                                <span class="text-sm font-bold @(solution == sol ? "text-blue-700" : "text-slate-700")">@sol</span>
+                            </div>
+                            @if (solution == sol)
+                            {
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="animate-in zoom-in duration-300"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="pt-10 border-t border-slate-100 flex flex-col-reverse sm:flex-row justify-end gap-4">
+                <button @onclick='() => NavigationManager.NavigateTo($"/pedido-detalle/{OrderNumber}")' 
+                        class="px-8 py-4 bg-slate-100 text-slate-700 rounded-2xl font-bold text-sm hover:bg-slate-200 transition-all active:scale-95">
+                    Cancelar
+                </button>
+                <button @onclick="OpenConfirmModal" 
+                        class="px-10 py-4 bg-blue-600 text-white rounded-2xl font-bold text-sm hover:bg-blue-700 transition-all shadow-lg shadow-blue-100 active:scale-95">
+                    Enviar solicitud
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (showConfirmModal)
+{
+    <div class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
+        <div class="bg-white w-full max-w-md rounded-[32px] shadow-2xl overflow-hidden animate-in zoom-in duration-300">
+            <div class="p-8 relative">
+                <button @onclick="() => showConfirmModal = false" class="absolute top-6 right-6 text-slate-400 hover:text-slate-600 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+                
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    </div>
+                    <h2 class="text-2xl font-black text-slate-900">Confirmar envío</h2>
+                </div>
+                
+                <p class="text-slate-600 text-sm mb-6 font-medium">Revisa los datos antes de enviar tu solicitud:</p>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-[24px] p-6 space-y-4 mb-8">
+                    <div class="flex justify-between items-center text-sm"><span class="text-slate-500 font-bold">Producto</span><span class="text-slate-900 font-black text-right">@productName</span></div>
+                    <div class="flex justify-between items-center text-sm"><span class="text-slate-500 font-bold">Motivo</span><span class="text-slate-900 font-black text-right">@reason</span></div>
+                    <div class="flex justify-between items-center text-sm"><span class="text-slate-500 font-bold">Cantidad</span><span class="text-slate-900 font-black text-right">@quantity</span></div>
+                    <div class="flex justify-between items-center text-sm"><span class="text-slate-500 font-bold">Solución</span><span class="text-slate-900 font-black text-right">@solution</span></div>
+                </div>
+
+                <div class="flex gap-4">
+                    <button @onclick="() => showConfirmModal = false" class="flex-1 py-4 border border-slate-200 rounded-2xl font-bold text-slate-600 text-sm hover:bg-slate-50 transition-all">Editar</button>
+                    <button @onclick="SubmitRequest" class="flex-1 py-4 bg-blue-600 text-white rounded-2xl font-bold text-sm hover:bg-blue-700 shadow-xl shadow-blue-200 transition-all">Confirmar y Enviar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (showSuccessModal)
+{
+    <div class="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-300">
+        <div class="bg-white w-full max-w-sm rounded-[40px] shadow-2xl overflow-hidden animate-in zoom-in duration-300">
+            <div class="p-10 text-center">
+                <div class="w-24 h-24 bg-[#EFFFF6] rounded-full flex items-center justify-center mx-auto mb-8 shadow-sm border border-emerald-100">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+                
+                <h2 class="text-2xl font-black text-slate-900 mb-2">¡Todo listo!</h2>
+                <p class="text-slate-500 text-sm mb-10 font-medium px-4">Tu solicitud se ha registrado correctamente con el ID:</p>
+
+                <div class="bg-[#F0F6FF] border-2 border-dashed border-[#DCE7FF] rounded-3xl p-8 mb-10 group hover:bg-blue-100 transition-colors">
+                    <p class="text-4xl font-black text-blue-600 tracking-tighter">@generatedId</p>
+                </div>
+
+                <div class="space-y-4">
+                    <button @onclick='() => NavigationManager.NavigateTo($"/solicitud-detalle/{generatedId}")' 
+                            class="w-full py-5 bg-blue-600 text-white rounded-[24px] font-black text-sm hover:bg-blue-700 shadow-xl shadow-blue-100 transition-all active:scale-95">
+                        ADJUNTAR EVIDENCIAS
+                    </button>
+                    <button @onclick='() => NavigationManager.NavigateTo("/mis-solicitudes")' 
+                            class="w-full py-4 text-slate-400 font-bold text-xs uppercase tracking-widest hover:text-slate-600 transition-all">
+                        Omitir por ahora
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public string OrderNumber { get; set; } = "";
+    [Parameter] public string Sku { get; set; } = "";
+
+    private string productName = "";
+    private string productImage = "";
+    private int maxQty = 1;
+    private string reason = "";
+    private string description = "";
+    private int quantity = 1;
+    private string solution = "";
+    private string quantityError = "";
+    private bool showConfirmModal = false;
+    private bool showSuccessModal = false;
+    private string generatedId = "";
+
+    protected override void OnParametersSet()
+    {
+        // Mapeo detallado de productos
+        if (Sku == "SKU-AIRPODS") { productName = "AirPods Pro"; maxQty = 1; productImage = "https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?q=80&w=200"; }
+        else if (Sku == "SKU-MOUSE") { productName = "Logitech MX Master 3"; maxQty = 1; productImage = "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?q=80&w=200"; }
+        else if (Sku == "SKU-TECLADO") { productName = "Teclado Mecánico"; maxQty = 1; productImage = "https://images.unsplash.com/photo-1595225476474-87563907a212?q=80&w=200"; }
+        else if (Sku == "SKU-MACBOOK") { productName = "MacBook Pro M3"; maxQty = 1; productImage = "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?q=80&w=300"; }
+        else if (Sku == "SKU-IPHONE") { productName = "iPhone 15 Pro Max"; maxQty = 1; productImage = "https://images.unsplash.com/photo-1691256676376-357c3aa66c89?q=80&w=200"; }
+        else if (Sku == "SKU-IPAD") { productName = "iPad Pro M2 11\""; maxQty = 1; productImage = "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?q=80&w=400"; }
+        else if (Sku == "SKU-WATCH") { productName = "Apple Watch Series 9"; maxQty = 1; productImage = "https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?q=80&w=400"; }
+        else if (Sku == "SKU-SONY") { productName = "Audífonos Sony"; maxQty = 1; productImage = "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?q=80&w=400"; }
+        
+        // REGLA DE NEGOCIO: Bloqueo de duplicados
+        if (ApiService.ExisteSolicitudActiva(OrderNumber, productName))
+        {
+            NavigationManager.NavigateTo($"/pedido-detalle/{OrderNumber}");
+        }
+    }
+
+    private void OpenConfirmModal() 
+    { 
+        quantityError = "";
+        if (quantity > maxQty) { quantityError = $"La cantidad supera el límite de {maxQty}."; return; }
+        if (quantity < 1) { quantityError = "Mínimo 1 unidad."; return; }
+        if (string.IsNullOrEmpty(reason) || string.IsNullOrEmpty(description) || string.IsNullOrEmpty(solution)) return;
+        showConfirmModal = true; 
+    }
+
+    private void SubmitRequest()
+{
+    // Aseguramos que los datos se envíen ANTES de cerrar el modal o limpiar
+    ApiService.AddRequest(OrderNumber, productName, reason, description);
+    
+    var lastReq = ApiService.Requests.FirstOrDefault();
+    generatedId = lastReq != null ? lastReq.Id : "SOL-XXXX";
+    
+    showConfirmModal = false;
+    showSuccessModal = true;
+    
+    // OPCIONAL: Limpia la variable SOLO después de que el modal de éxito se cierre
+    // description = ""; 
+}
+}
