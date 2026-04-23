@@ -1,7 +1,7 @@
 @page "/solicitud-detalle/{Id}"
 @layout Layout.DashboardLayout
+@inject NavigationManager NavManager
 @inject FrontBlazor_AppiGenericaCsharp.Services.ApiService ApiService
-@inject NavigationManager NavigationManager
 @rendermode InteractiveServer
 
 @if (errorLoading)
@@ -410,7 +410,7 @@ else if (requestItem != null)
     private bool isInfoRequestPending = false;
     private bool showAddEvidencePanel = false;
     private bool isUploading = false;
-
+    private bool mostrarExito = false;
     // Variables para el Escenario 1 (Formulario Naranja)
     private string infoResponseText = "";
     private List<FileItem> infoResponseFiles = new();
@@ -463,6 +463,36 @@ else if (requestItem != null)
 
         GenerarTimeline();
     }
+
+    private void RegistrarDecision()
+    {
+        if (requestItem != null)
+        {
+            requestItem.Status = "Con proveedor"; // Regla de Oro para el flujo
+            ApiService.FinalizeDecision(requestItem.Id, "Aprobado");
+            
+            mostrarExito = true; // Ahora sí existe
+            StateHasChanged();
+        }
+    }
+
+private void AprobarSolicitud()
+{
+    if (requestItem != null)
+    {
+        // REGLA DE ORO: Esto cambia el texto de la pantalla de éxito automáticamente
+        requestItem.Status = "Con proveedor"; 
+        requestItem.DateResolved = DateTime.Now.ToString("dd MMM yyyy");
+        requestItem.DecidedBy = "Admin García";
+
+        // Guardamos en el servicio global para que el historial lo vea
+        ApiService.FinalizeDecision(requestItem.Id, "Aprobado");
+
+        // Activamos la tarjeta blanca que me mostraste en la captura
+        mostrarExito = true; 
+        StateHasChanged();
+    }
+}
 
     // Lógica Escenario 2 (Azul)
     private async Task HandleFileSelected(InputFileChangeEventArgs e)
@@ -566,13 +596,14 @@ else if (requestItem != null)
         timeline.Reverse(); 
     }
 
-    private void Volver() => NavigationManager.NavigateTo("/mis-solicitudes");
+    private void Volver() => NavManager.NavigateTo("/mis-solicitudes");
     private void Reintentar() { errorLoading = false; OnInitialized(); }
 
-    private string GetStatusColor(string status) => status switch {
-        "Pendiente" => "bg-yellow-100 text-yellow-800 border-yellow-200",
-        "En revisión" => "bg-blue-100 text-blue-800 border-blue-200",
-        "En espera de información" => "bg-orange-100 text-orange-800 border-orange-200",
+    private string GetStatusColor(string status) => status switch
+    {
+        "Aprobado" => "bg-emerald-100 text-emerald-800 border-emerald-200",
+        "Rechazado" => "bg-rose-100 text-rose-800 border-rose-200",
+        "Con proveedor" => "bg-blue-100 text-blue-800 border-blue-200", // El azul de tu captura
         _ => "bg-slate-100 text-slate-800 border-slate-200"
     };
 

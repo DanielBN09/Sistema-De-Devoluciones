@@ -36,11 +36,11 @@ else if (showSuccess)
                             <p class="text-sm text-slate-900 font-black">@requestItem.Id</p>
                         </div>
                         <div>
-                            <p class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Decisión</p>
-                            <span class="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest @(finalDecisionType == "approve" ? "bg-emerald-100 text-emerald-800 border border-emerald-200" : "bg-rose-100 text-rose-800 border border-rose-200")">
-                                @(finalDecisionType == "approve" ? "Aprobado" : "Rechazado")
-                            </span>
-                        </div>
+    <p class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Decisión</p>
+    <span class="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest @(finalDecisionType == "approve" ? "bg-blue-100 text-blue-800 border border-blue-200" : "bg-rose-100 text-rose-800 border border-rose-200")">
+        @(finalDecisionType == "approve" ? "Con proveedor" : "Rechazado")
+    </span>
+</div>
                     </div>
                     <div>
                         <p class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Motivo Registrado</p>
@@ -218,20 +218,24 @@ else
         pendingDecision = null;
     }
 
-    private void ConfirmarDecision()
+private void ConfirmarDecision()
+{
+    // 3. Aplica los cambios en la base de datos (ApiService)
+    if (pendingDecision == "approve")
     {
-        // 3. Aplica los cambios en la base de datos (ApiService)
-        if (pendingDecision == "approve")
-        {
-            requestItem.Status = "Aprobado";
-        }
-        else if (pendingDecision == "reject")
-        {
-            requestItem.Status = "Rechazado";
-        }
-
-        finalDecisionType = pendingDecision;
-        showConfirmModal = false;
-        showSuccess = true; // 4. Muestra la pantalla verde o roja de éxito
+        // REGLA DE ORO: Cambiamos al estado técnico para TechPro
+        requestItem.Status = "Con proveedor"; 
+        // ¡CRÍTICO! Sincronizamos con el Historial y el Proveedor
+        ApiService.FinalizeDecision(requestItem.Id, "Con proveedor");
     }
+    else if (pendingDecision == "reject")
+    {
+        requestItem.Status = "Rechazado";
+        ApiService.FinalizeDecision(requestItem.Id, "Rechazado");
+    }
+
+    finalDecisionType = pendingDecision;
+    showConfirmModal = false;
+    showSuccess = true; // 4. Muestra la pantalla de éxito que ya arreglamos en azul
+}
 }

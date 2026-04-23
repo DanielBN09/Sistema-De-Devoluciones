@@ -1,0 +1,87 @@
+@page "/proveedor/caso/{Id}/reemplazo-confirmado"
+@inject NavigationManager NavManager
+@inject ApiService ApiService
+
+@* Importamos los modelos con el nombre real de tu proyecto *@
+@using FrontBlazor_AppiGenericaCsharp.Services
+
+<div class="max-w-3xl mx-auto p-6 space-y-6">
+    @if (requestItem != null)
+    {
+        <div class="text-center">
+            <div class="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <span class="text-emerald-600 text-4xl font-black">✓</span>
+            </div>
+            <h1 class="text-3xl font-bold text-slate-900 mb-2">Reemplazo autorizado correctamente</h1>
+        </div>
+
+        <div class="p-6 border border-emerald-200 bg-white rounded-xl shadow-sm">
+            <h2 class="text-lg font-bold text-slate-900 mb-6">Resumen de autorización</h2>
+
+            <div class="space-y-4">
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-slate-600">ID de caso:</span>
+                    <span class="text-sm font-bold text-slate-900">@requestItem.Id</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-slate-600">Estado:</span>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">En reemplazo</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-slate-600">Acción:</span>
+                    <span class="text-sm font-bold text-slate-900">Reemplazo</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-slate-600">Autorizado por:</span>
+                    <span class="text-sm font-bold text-slate-900">TechPro Solutions</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-slate-600">Fecha y hora:</span>
+                    <span class="text-sm font-medium text-slate-900">@fechaActual</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 flex gap-3 mt-6">
+            <p class="text-sm text-blue-900 font-medium">ℹ️ El cliente será notificado sobre el reemplazo de su producto</p>
+        </div>
+
+        <div class="p-4 border border-slate-200 bg-slate-50 rounded-lg mt-6">
+            <p class="text-xs text-slate-600 mb-2">Evento agregado a línea de tiempo:</p>
+            <p class="text-sm text-slate-900"><span class="font-bold text-emerald-700">Reemplazo autorizado</span> por TechPro Solutions - @fechaCorta</p>
+        </div>
+
+        <div class="flex justify-center mt-8">
+            <button @onclick="VolverAlDashboard" class="bg-slate-900 hover:bg-slate-800 text-white px-8 py-4 rounded-xl font-bold">
+                Volver a mis casos
+            </button>
+        </div>
+    }
+    else
+    {
+        <p>Cargando confirmación...</p>
+    }
+</div>
+
+@code {
+    [Parameter] public string Id { get; set; }
+    private RequestModel? requestItem;
+    private string fechaActual = DateTime.Now.ToString("dd MMM yyyy, hh:mm tt");
+    private string fechaCorta = DateTime.Now.ToString("dd MMM yyyy");
+
+    protected override void OnInitialized()
+    {
+        requestItem = ApiService.Requests.FirstOrDefault(r => r.Id == Id);
+
+        if (requestItem != null && requestItem.Status != "En reemplazo")
+        {
+            requestItem.Status = "En reemplazo";
+            ApiService.FinalizeDecision(Id, "En reemplazo");
+        }
+    }
+
+    private void VolverAlDashboard()
+    {
+        NavManager.NavigateTo("/proveedor-dashboard");
+    }
+}

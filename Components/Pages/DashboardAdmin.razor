@@ -106,13 +106,13 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-50">
-                    @{
-                        // Filtramos para que SOLO muestre los que NO están aprobados ni rechazados
-                        var casosActivos = ApiService.Requests
-                            .Where(r => r.Status != "Aprobado" && r.Status != "Rechazado")
-                            .OrderByDescending(r => r.Id)
-                            .ToList();
-                    }
+    @{
+        // REGLA DE ORO: Excluimos "Con proveedor" para que desaparezcan de tu lista de pendientes
+        var casosActivos = ApiService.Requests
+            .Where(r => r.Status != "Con proveedor" && r.Status != "Rechazado")
+            .OrderByDescending(r => r.Id)
+            .ToList();
+    }
 
                     @if (!casosActivos.Any())
                     {

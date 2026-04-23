@@ -1,0 +1,91 @@
+@page "/proveedor/caso/{Id}/autorizar-reemplazo"
+@inject NavigationManager NavManager
+@inject ApiService ApiService
+
+@* Importamos los modelos con el nombre real de tu proyecto *@
+@using FrontBlazor_AppiGenericaCsharp.Services
+
+<div class="max-w-3xl mx-auto p-6 space-y-6">
+    <div class="flex items-center gap-4">
+        <button @onclick="Cancelar" class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 rounded-lg">
+            Volver
+        </button>
+    </div>
+
+    @if (requestItem != null)
+    {
+        <div class="p-6 border border-teal-200 bg-white rounded-xl shadow-sm">
+            <div class="flex items-start justify-between mb-4">
+                <div>
+                    <p class="text-sm text-slate-600">ID de caso</p>
+                    <p class="text-xl font-bold text-slate-900">@requestItem.Id</p>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                    Aplica Garantía
+                </span>
+            </div>
+        </div>
+
+        <div class="p-6 border border-emerald-200 bg-white rounded-xl shadow-sm mt-6">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center">
+                    <span class="text-emerald-600 text-xl font-black">📦</span>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">Autorizar Reemplazo</h2>
+                    <p class="text-sm font-semibold text-emerald-700 mt-1">✓ Stock disponible para reemplazo</p>
+                </div>
+            </div>
+
+            <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-4 mb-6 space-y-3">
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-slate-700">Unidades en stock:</span>
+                    <span class="text-sm font-semibold text-slate-900">Disponible</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-slate-700">Tiempo estimado de entrega:</span>
+                    <span class="text-sm font-semibold text-slate-900">3-5 días hábiles</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-slate-700">Producto de reemplazo:</span>
+                    <span class="text-sm font-semibold text-slate-900">Mismo modelo</span>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-sm font-semibold text-slate-900 mb-2">Notas adicionales (opcional)</label>
+                <textarea @bind="notas" placeholder="Agrega información relevante..." class="w-full h-32 px-4 py-3 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+            </div>
+
+            <div class="flex gap-3">
+                <button @onclick="Cancelar" class="flex-1 px-4 py-3 border border-slate-300 rounded-lg font-semibold text-slate-700 hover:bg-slate-50">Cancelar</button>
+                <button @onclick="Confirmar" class="flex-1 px-4 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold">Confirmar autorización de reemplazo</button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <p>Cargando caso...</p>
+    }
+</div>
+
+@code {
+    [Parameter] public string Id { get; set; }
+    private RequestModel? requestItem;
+    private string notas = "";
+
+    protected override void OnInitialized()
+    {
+        requestItem = ApiService.Requests.FirstOrDefault(r => r.Id == Id);
+    }
+
+    private void Cancelar()
+    {
+        NavManager.NavigateTo("/proveedor-dashboard");
+    }
+
+    private void Confirmar()
+    {
+        NavManager.NavigateTo($"/proveedor/caso/{Id}/reemplazo-confirmado");
+    }
+}

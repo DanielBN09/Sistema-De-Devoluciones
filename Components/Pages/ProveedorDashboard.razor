@@ -99,25 +99,27 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-50">
-                        @foreach (var req in CasosProveedor)
-                        {
-                            <tr class="hover:bg-slate-50 transition-colors">
-                                <td class="px-8 py-6 font-black text-slate-900 text-sm">@req.Id</td>
-                                <td class="px-8 py-6 text-sm font-bold text-slate-600">Juan Pérez</td>
-                                <td class="px-8 py-6 text-sm font-bold text-slate-900">@req.Product</td>
-                                <td class="px-8 py-6 text-center">
-                                    <span class="px-3 py-1 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded-full text-[10px] font-black uppercase tracking-widest">
-                                        @req.Status
-                                    </span>
-                                </td>
-                                <td class="px-8 py-6 text-right">
-                                    <button class="px-6 py-2.5 bg-[#059669] text-white rounded-xl text-xs font-black shadow-lg shadow-emerald-100 hover:bg-[#047857] transition-all">
-                                        Evaluar caso
-                                    </button>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
+    @foreach (var req in CasosProveedor)
+    {
+        <tr class="hover:bg-slate-50 transition-colors">
+            <td class="px-8 py-6 font-black text-slate-900 text-sm">@req.Id</td>
+            <td class="px-8 py-6 text-sm font-bold text-slate-600">Juan Pérez</td>
+            <td class="px-8 py-6 text-sm font-bold text-slate-900">@req.Product</td>
+            <td class="px-8 py-6 text-center">
+                <span class="px-3 py-1 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded-full text-[10px] font-black uppercase tracking-widest">
+                    @req.Status
+                </span>
+            </td>
+            <td class="px-8 py-6 text-right">
+                @* Cambié item.Id por req.Id para que funcione con tu foreach *@
+                <button @onclick="@(() => NavManager.NavigateTo($"/proveedor/caso/{req.Id}/detalle"))" 
+                        class="px-6 py-2.5 bg-[#059669] text-white rounded-xl text-xs font-black shadow-lg shadow-emerald-100 hover:bg-[#047857] transition-all">
+                    Evaluar caso
+                </button>
+            </td>
+        </tr>
+    }
+</tbody>
                 </table>
             </div>
         </div>
@@ -125,7 +127,16 @@
 </div>
 
 @code {
+    private List<RequestModel> solicitudesParaRevision;
     private List<RequestModel> CasosProveedor => ApiService.Requests
         .Where(r => r.Status == "Con proveedor" || r.Status == "Resuelta")
         .ToList();
+
+    protected override void OnInitialized()
+    {
+        // El proveedor SOLO ve lo que el Admin García ya aprobó
+        solicitudesParaRevision = ApiService.Requests
+            .Where(r => r.Status == "Con proveedor")
+            .ToList();
+    }
 }

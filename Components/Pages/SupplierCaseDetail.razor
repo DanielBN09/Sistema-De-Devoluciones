@@ -1,0 +1,169 @@
+@page "/proveedor/caso/{Id}/detalle"
+@inject NavigationManager NavManager
+@inject FrontBlazor_AppiGenericaCsharp.Services.ApiService ApiService
+
+<div class="min-h-screen bg-gradient-to-br from-teal-50 to-emerald-50 pb-12">
+    @* --- HEADER CALCADO DE REACT --- *@
+    <header class="bg-white border-b border-teal-100 shadow-sm">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-teal-800">GarantíaPro</h1>
+                    <p class="text-sm text-teal-600 mt-0.5">Panel de Proveedor</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="text-right">
+                        <p class="text-sm font-medium text-slate-800">TechPro Solutions</p>
+                        <span class="inline-block mt-1 px-2.5 py-0.5 bg-teal-600 text-white text-xs font-semibold rounded-md">
+                            Proveedor
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto p-8">
+        @* --- BOTÓN VOLVER --- *@
+        <button @onclick="@(() => NavManager.NavigateTo("/proveedor-dashboard"))" 
+                class="flex items-center px-4 py-2 mb-6 text-sm font-medium text-teal-700 rounded-md hover:text-teal-800 hover:bg-teal-100 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2">
+                <path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>
+            </svg>
+            Volver a casos asignados
+        </button>
+
+        @* --- TARJETA 1: DETALLES DEL CASO --- *@
+        <div class="p-8 mb-6 bg-white border border-teal-100 shadow-md rounded-xl">
+            <div class="flex items-start justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800 mb-2">Caso @Id</h2>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+                        @(caseData?.Status ?? "Con proveedor")
+                    </span>
+                </div>
+            </div>
+
+            @* Alerta de aprobación *@
+            <div class="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg flex items-center gap-2">
+                <span class="text-green-600 font-bold">✓</span>
+                <p class="text-sm text-green-800 font-medium">
+                    Caso aprobado por administrador y asignado para evaluación física
+                </p>
+            </div>
+
+            @* Grid de Información *@
+            <div class="grid grid-cols-2 gap-6 mb-8">
+                <div>
+                    <label class="text-sm font-medium text-slate-600 block mb-1">Cliente</label>
+                    <p class="text-base text-slate-800">@(caseData?.GetType().GetProperty("Client")?.GetValue(caseData, null) ?? "María García")</p>
+                    <p class="text-xs text-slate-500 mt-1">No se muestra información personal sensible</p>
+                </div>
+                <div>
+                    <label class="text-sm font-medium text-slate-600 block mb-1">Número de orden</label>
+                    <p class="text-base text-slate-800">ORD-7721</p>
+                </div>
+                <div>
+                    <label class="text-sm font-medium text-slate-600 block mb-1">Producto</label>
+                    <p class="text-base text-slate-800">@(caseData?.Product ?? "Samsung Galaxy S24")</p>
+                </div>
+                <div>
+                    <label class="text-sm font-medium text-slate-600 block mb-1">SKU</label>
+                    <p class="text-base text-slate-800">SGS-24-128-GRY</p>
+                </div>
+                <div>
+                    <label class="text-sm font-medium text-slate-600 block mb-1">Fecha de orden</label>
+                    <p class="text-base text-slate-800">10 Feb 2026</p>
+                </div>
+                <div>
+                    <label class="text-sm font-medium text-slate-600 block mb-1">Fecha de solicitud</label>
+                    <p class="text-base text-slate-800">15 Feb 2026</p>
+                </div>
+            </div>
+
+            @* Imagen, Motivo y Descripción *@
+            <div class="mb-6">
+                <label class="text-sm font-medium text-slate-600 block mb-2">Imagen del producto</label>
+                <div class="w-48 h-48 rounded-lg border border-slate-200 bg-slate-100 flex items-center justify-center overflow-hidden">
+                    <span class="text-slate-400 text-sm font-medium">No disponible</span>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <label class="text-sm font-medium text-slate-600 block mb-1">Motivo original</label>
+                <p class="text-base text-slate-800">Producto llegó dañado</p>
+            </div>
+
+            <div>
+                <label class="text-sm font-medium text-slate-600 block mb-1">Descripción del cliente</label>
+                <p class="text-base text-slate-700 leading-relaxed">
+                    Al abrir la caja me di cuenta que la pantalla venía con una fisura en la esquina superior derecha. El paquete por fuera no parecía golpeado.
+                </p>
+            </div>
+        </div>
+
+        @* --- TARJETA 2: EVIDENCIAS Y ACCIONES --- *@
+        <div class="p-8 bg-white border border-teal-100 shadow-md rounded-xl">
+            <div class="mb-6">
+                <h3 class="text-xl font-bold text-slate-800 mb-2">Evidencias del cliente</h3>
+                <p class="text-sm text-slate-600">Evidencias proporcionadas por el cliente</p>
+            </div>
+
+            @* Grid de Evidencias (Simulando 2 imágenes) *@
+            <div class="grid grid-cols-3 gap-6 mb-8">
+                @for (int i = 1; i <= 2; i++)
+                {
+                    <div class="group relative">
+                        <div class="aspect-square rounded-lg overflow-hidden border-2 border-slate-200 hover:border-teal-400 transition-colors cursor-pointer bg-slate-50 flex items-center justify-center">
+                            <span class="text-slate-400 text-sm">Foto @i</span>
+                        </div>
+                        <div class="mt-3 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-500">
+                                <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+                            </svg>
+                            <span class="text-sm text-slate-600">evidencia-@(i).jpg</span>
+                            <span class="px-2 py-0.5 text-xs text-slate-600 bg-slate-100 border border-slate-200 rounded-md">JPG</span>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @* Botones Finales *@
+            <div class="pt-6 border-t border-slate-200 space-y-3">
+                <button @onclick="IniciarEvaluacion" 
+                        class="w-full py-4 bg-teal-600 hover:bg-teal-700 text-white text-lg font-medium rounded-md transition-colors shadow-sm">
+                    Iniciar evaluación física
+                </button>
+                
+                <button class="w-full py-4 bg-white border border-teal-600 text-teal-700 hover:bg-teal-50 text-lg font-medium rounded-md transition-colors">
+                    Solicitar información al cliente
+                </button>
+            </div>
+        </div>
+    </main>
+</div>
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+    private dynamic? caseData;
+
+    protected override void OnInitialized()
+    {
+        var found = ApiService.Requests.FirstOrDefault(r => r.Id == Id);
+        
+        if (found != null) {
+            caseData = found;
+        } else {
+            // Datos quemados de tu Figma para asegurar que la exposición salga perfecta
+            caseData = new { 
+                Product = "Samsung Galaxy S24", 
+                Status = "Con proveedor",
+                Client = "María García" 
+            };
+        }
+    }
+
+    private void IniciarEvaluacion() {
+        NavManager.NavigateTo($"/proveedor/caso/{Id}/evaluacion");
+    }
+}
